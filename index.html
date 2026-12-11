@@ -137,21 +137,21 @@ function shNoise(){try{var C=window.AC||(window.AC=new (window.AudioContext||win
 var RS=[.25,.4,.6],RL=["Very slow","Slow","Normal"],RI=1,RATE=.4;try{var q0=+localStorage.getItem("shrate");if(q0>=0&&q0<3&&localStorage.getItem("shrate")!==null){RI=q0;RATE=RS[q0]}}catch(e){}
 var HLT=[];
 function clearHL(){HLT.forEach(clearTimeout);HLT=[];document.querySelectorAll(".hl").forEach(function(e){e.classList.remove("hl")})}
-var CAL=null,VN="";try{CAL=JSON.parse(localStorage.getItem("shcal")||"null");VN=localStorage.getItem("shvoice2")||""}catch(e){}
+var CAL=null,VN="",TC={};try{VN=localStorage.getItem("shvoice2")||""}catch(e){}try{var c2=JSON.parse(localStorage.getItem("shcal2")||"null");if(c2){CAL=c2.CAL||null;TC=c2.TC||{}}}catch(e){}
 function enVoices(){try{return speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang)})}catch(e){return[]}}
 var NOV=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|ralph|fred|junior|kathy)\b/i;
 function vq(v){var n=v.name,sc=0;if(/natural|neural|premium|enhanced|studio|wavenet/i.test(n))sc+=20;if(/online/i.test(n))sc+=5;if(/compact|eloquence|espeak/i.test(n))sc-=20;return sc}
-function getVoice(){var vs=enVoices().filter(function(v){return !NOV.test(v.name)});if(!vs.length)return null;if(VN){for(var i=0;i<vs.length;i++)if(vs[i].voiceURI===VN||vs[i].name===VN)return vs[i]}var best=null,bs=-1e9;vs.forEach(function(v){var l=v.lang.replace("_","-"),sc=(l==="en-GB"?30:l==="en-IN"?20:l==="en-US"?10:0)+vq(v)+(v.localService?3:0);if(sc>bs){bs=sc;best=v}});return best}
+function getVoice(){var vs=enVoices().filter(function(v){return !NOV.test(v.name)});if(!vs.length)return null;if(VN){for(var i=0;i<vs.length;i++)if(vs[i].voiceURI===VN||vs[i].name===VN)return vs[i]}var best=null,bs=-1e9;vs.forEach(function(v){var l=v.lang.replace("_","-"),sc=(l==="en-IN"?30:l==="en-GB"?20:l==="en-US"?10:0)+vq(v)+(v.localService?3:0);if(sc>bs){bs=sc;best=v}});return best}
 function speakU(u){try{var ss=speechSynthesis,ok=false;if(u.addEventListener)u.addEventListener("start",function(){ok=true});var go=function(){ss.speak(u);setTimeout(function(){if(ok||!u.voice)return;var u2=new SpeechSynthesisUtterance(u.text);u2.rate=u.rate;u2.onstart=u.onstart;u2.onboundary=u.onboundary;u2.onend=u.onend;ss.cancel();ss.speak(u2)},2500)};if(ss.speaking||ss.pending){ss.cancel();setTimeout(go,80)}else go()}catch(e){}}
 function mkU(t){var u=new SpeechSynthesisUtterance(t);u.rate=RATE;var v=getVoice();if(v){u.voice=v;u.lang=v.lang}return u}
 function sayHL(btn){var text=btn.dataset.say,box=btn.closest(".sent")||btn.closest(".box")||btn.closest("h2"),wds=box?box.querySelectorAll(".wd"):[];if(!wds.length){say(text);return}clearHL();
-  var offs=[],ws=[],re=/[A-Za-z]+/g,m,got=false,last=-1,t0=0;while((m=re.exec(text))){offs.push(m.index);ws.push(m[0].length+3)}
+  var offs=[],ws=[],re=/[A-Za-z]+[,.!?;:]*/g,m,got=false,last=-1,t0=0;while((m=re.exec(text))){offs.push(m.index);var lt=m[0].replace(/[^A-Za-z]/g,"").length,pz=/[.!?]/.test(m[0])?7:/[,;:]/.test(m[0])?4:0;ws.push(lt+3+pz)}
   var W=ws.reduce(function(a,b){return a+b},0);
   function show(k){if(k<=last)return;last=k;wds.forEach(function(w){w.classList.remove("hl")});if(wds[k])wds[k].classList.add("hl")}
   try{var u=mkU(text);
-  u.onstart=function(){t0=Date.now();HLT.push(setTimeout(function(){if(got)return;var un=(CAL&&CAL.r===RATE)?CAL.u:60/RATE,acc=0;ws.forEach(function(w,i){HLT.push(setTimeout(function(){show(i)},Math.max(0,acc-350)));acc+=w*un})},350))};
+  u.onstart=function(){t0=Date.now();HLT.push(setTimeout(function(){if(got)return;var vv=getVoice(),vk=(vv?vv.name:"")+"|"+RATE,tk=vk+"|"+text,un=TC[tk]?TC[tk]/W:(CAL&&CAL.k===vk?CAL.u:50/RATE),acc=0;ws.forEach(function(w,i){HLT.push(setTimeout(function(){show(i)},Math.max(0,acc-350)));acc+=w*un})},350))};
   u.onboundary=function(e){if(e.name&&e.name!=="word")return;if(!got){got=true;HLT.forEach(clearTimeout);HLT=[]}var k=0;for(var i=0;i<offs.length;i++){if(offs[i]<=e.charIndex)k=i}show(k)};
-  u.onend=function(){if(t0&&!got){CAL={r:RATE,u:(Date.now()-t0)/W};try{localStorage.setItem("shcal",JSON.stringify(CAL))}catch(e){}}clearHL()};
+  u.onerror=function(){u.cut=1};u.onend=function(){if(t0&&!got&&!u.cut){var v2=getVoice(),k2=(v2?v2.name:"")+"|"+RATE,tt=Date.now()-t0,dt=W*60/RATE;if(tt>dt*.3&&tt<dt*3){TC[k2+"|"+text]=tt;CAL={k:k2,u:tt/W};try{localStorage.setItem("shcal2",JSON.stringify({CAL:CAL,TC:TC}))}catch(e){}}}clearHL()};
   speakU(u)}catch(e){}}
 function sayThe(){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance("the man"),cut=false;u.rate=RATE;u.onboundary=function(e){if(e.charIndex>=4&&!cut){cut=true;speechSynthesis.cancel()}};speechSynthesis.speak(u)}catch(e){}}
 var WA={};function playWord(w){try{speechSynthesis.cancel();if(SHA)SHA.pause();for(var k in WA){WA[k].pause()}if(!WA[w])WA[w]=new Audio(w==="a"?AUD_A:AUD_THE);WA[w].currentTime=0;WA[w].play().catch(function(){})}catch(e){}}
@@ -255,8 +255,8 @@ var FN="female woman samantha susan zira hazel libby sonia neerja veena heera ka
 function gen(v){var t=v.name.toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/);if(t.indexOf("female")>-1)return"Female";if(t.indexOf("male")>-1)return"Male";for(var i=0;i<t.length;i++){if(FN.indexOf(t[i])>-1)return"Female";if(MN.indexOf(t[i])>-1)return"Male"}return""}
 function nm(v){return v.name.replace(/^(Microsoft|Google)\s+/i,"").replace(/\s*-\s*English.*$/i,"").replace(/\s*\(Natural\)/i," (natural)")}
 function pick(v){VN=v?(v.voiceURI||v.name):"";try{localStorage.setItem("shvoice2",VN)}catch(e){}try{speechSynthesis.cancel()}catch(e){}build()}
-function build(){pn.innerHTML="";var vs=enVoices().filter(function(v){return !NOV.test(v.name)}),G=[["British English",[],"en-GB"],["Indian English",[],"en-IN"],["American English",[],"en-US"]];
-vs.forEach(function(v){var l=v.lang.replace("_","-"),k=l==="en-GB"?0:l==="en-IN"?1:l==="en-US"?2:-1;if(k>-1)G[k][1].push(v)});
+function build(){pn.innerHTML="";var vs=enVoices().filter(function(v){return !NOV.test(v.name)}),G=[["Indian English",[],"en-IN"],["British English",[],"en-GB"],["American English",[],"en-US"]];
+vs.forEach(function(v){var l=v.lang.replace("_","-"),k=l==="en-IN"?0:l==="en-GB"?1:l==="en-US"?2:-1;if(k>-1)G[k][1].push(v)});
 function row(txt,on,fn){var b=document.createElement("button");b.className="vi"+(on?" on":"");b.textContent=(on?"✓ ":"")+txt;b.onclick=fn;pn.appendChild(b)}
 row("Automatic (best on this device)",!VN,function(){pick(null)});
 var cur=getVoice();
