@@ -137,11 +137,11 @@ function shNoise(){try{var C=window.AC||(window.AC=new (window.AudioContext||win
 var RS=[.25,.4,.6],RL=["Very slow","Slow","Normal"],RI=1,RATE=.4;try{var q0=+localStorage.getItem("shrate");if(q0>=0&&q0<3&&localStorage.getItem("shrate")!==null){RI=q0;RATE=RS[q0]}}catch(e){}
 var HLT=[];
 function clearHL(){HLT.forEach(clearTimeout);HLT=[];document.querySelectorAll(".hl").forEach(function(e){e.classList.remove("hl")})}
-var CAL=null,VN="";try{CAL=JSON.parse(localStorage.getItem("shcal")||"null");VN=localStorage.getItem("shvoice")||""}catch(e){}
+var CAL=null,VN="";try{CAL=JSON.parse(localStorage.getItem("shcal")||"null");VN=localStorage.getItem("shvoice2")||""}catch(e){}
 function enVoices(){try{return speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang)})}catch(e){return[]}}
 var NOV=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|ralph|fred|junior|kathy)\b/i;
 function vq(v){var n=v.name,sc=0;if(/natural|neural|premium|enhanced|studio|wavenet/i.test(n))sc+=20;if(/online/i.test(n))sc+=5;if(/compact|eloquence|espeak/i.test(n))sc-=20;return sc}
-function getVoice(){var vs=enVoices().filter(function(v){return !NOV.test(v.name)});if(!vs.length)return null;if(VN){for(var i=0;i<vs.length;i++)if(vs[i].voiceURI===VN||vs[i].name===VN)return vs[i]}var best=null,bs=-1e9;vs.forEach(function(v){var l=v.lang.replace("_","-"),sc=(l==="en-IN"?30:l==="en-GB"?20:l==="en-US"?10:0)+vq(v)+(v.localService?3:0);if(sc>bs){bs=sc;best=v}});return best}
+function getVoice(){var vs=enVoices().filter(function(v){return !NOV.test(v.name)});if(!vs.length)return null;if(VN){for(var i=0;i<vs.length;i++)if(vs[i].voiceURI===VN||vs[i].name===VN)return vs[i]}var best=null,bs=-1e9;vs.forEach(function(v){var l=v.lang.replace("_","-"),sc=(l==="en-GB"?30:l==="en-IN"?20:l==="en-US"?10:0)+vq(v)+(v.localService?3:0);if(sc>bs){bs=sc;best=v}});return best}
 function speakU(u){try{var ss=speechSynthesis,ok=false;if(u.addEventListener)u.addEventListener("start",function(){ok=true});var go=function(){ss.speak(u);setTimeout(function(){if(ok||!u.voice)return;var u2=new SpeechSynthesisUtterance(u.text);u2.rate=u.rate;u2.onstart=u.onstart;u2.onboundary=u.onboundary;u2.onend=u.onend;ss.cancel();ss.speak(u2)},2500)};if(ss.speaking||ss.pending){ss.cancel();setTimeout(go,80)}else go()}catch(e){}}
 function mkU(t){var u=new SpeechSynthesisUtterance(t);u.rate=RATE;var v=getVoice();if(v){u.voice=v;u.lang=v.lang}return u}
 function sayHL(btn){var text=btn.dataset.say,box=btn.closest(".sent")||btn.closest(".box")||btn.closest("h2"),wds=box?box.querySelectorAll(".wd"):[];if(!wds.length){say(text);return}clearHL();
@@ -254,15 +254,15 @@ var vc=document.getElementById("vc"),pn=document.createElement("div");pn.classNa
 var FN="female woman samantha susan zira hazel libby sonia neerja veena heera kalpana aditi raveena karen moira tessa serena fiona victoria allison ava joanna kendra kimberly salli emma amy ivy nicole olivia kate martha nicky lekha shruti swara zoe ellen catherine michelle jenny aria sara linda heather mia".split(" "),MN="male david mark george ryan prabhat ravi hemant rishi daniel alex thomas oliver arthur aaron guy brian russell matthew joey justin kevin gordon james liam eric davis tony jason christopher roger neil rocko eddy reed".split(" ");
 function gen(v){var t=v.name.toLowerCase().replace(/[^a-z ]/g," ").split(/\s+/);if(t.indexOf("female")>-1)return"Female";if(t.indexOf("male")>-1)return"Male";for(var i=0;i<t.length;i++){if(FN.indexOf(t[i])>-1)return"Female";if(MN.indexOf(t[i])>-1)return"Male"}return""}
 function nm(v){return v.name.replace(/^(Microsoft|Google)\s+/i,"").replace(/\s*-\s*English.*$/i,"").replace(/\s*\(Natural\)/i," (natural)")}
-function pick(v){VN=v?(v.voiceURI||v.name):"";try{localStorage.setItem("shvoice",VN)}catch(e){}try{speechSynthesis.cancel()}catch(e){}try{speakU(mkU("shop, fish, dish"))}catch(e){}build()}
-function build(){pn.innerHTML="";var vs=enVoices().filter(function(v){return !NOV.test(v.name)}),G=[["Indian English",[],"en-IN"],["British English",[],"en-GB"],["American English",[],"en-US"],["Other English",[],""]];
-vs.forEach(function(v){var l=v.lang.replace("_","-"),k=l==="en-IN"?0:l==="en-GB"?1:l==="en-US"?2:3;G[k][1].push(v)});
+function pick(v){VN=v?(v.voiceURI||v.name):"";try{localStorage.setItem("shvoice2",VN)}catch(e){}try{speechSynthesis.cancel()}catch(e){}build()}
+function build(){pn.innerHTML="";var vs=enVoices().filter(function(v){return !NOV.test(v.name)}),G=[["British English",[],"en-GB"],["Indian English",[],"en-IN"],["American English",[],"en-US"]];
+vs.forEach(function(v){var l=v.lang.replace("_","-"),k=l==="en-GB"?0:l==="en-IN"?1:l==="en-US"?2:-1;if(k>-1)G[k][1].push(v)});
 function row(txt,on,fn){var b=document.createElement("button");b.className="vi"+(on?" on":"");b.textContent=(on?"✓ ":"")+txt;b.onclick=fn;pn.appendChild(b)}
 row("Automatic (best on this device)",!VN,function(){pick(null)});
 var cur=getVoice();
-G.forEach(function(g){var h=document.createElement("h4");h.textContent=g[0];if(!g[1].length&&g[2]){pn.appendChild(h);var n=document.createElement("div");n.className="vn";n.textContent="No "+g[0]+" voice found on this device.";pn.appendChild(n);return}if(!g[1].length)return;pn.appendChild(h);
-g[1].sort(function(a,b){return vq(b)-vq(a)||(gen(a)>gen(b)?1:-1)}).forEach(function(v){var gd=gen(v);row((gd?gd+" · ":"")+nm(v)+(vq(v)>=20?" ★":""),VN&&(v.voiceURI===VN||v.name===VN),function(){pick(v)})})});
-var f=document.createElement("div");f.className="vn";f.textContent="Tap a voice to hear it. ★ marks natural-sounding voices. Voices come from your phone or browser.";pn.appendChild(f)}
+G.forEach(function(g){var h=document.createElement("h4");h.textContent=g[0];if(!g[1].length)return;pn.appendChild(h);
+var srt=g[1].sort(function(a,b){return vq(b)-vq(a)||(gen(a)>gen(b)?1:-1)}),sel=null;srt.forEach(function(v){if(VN&&(v.voiceURI===VN||v.name===VN))sel=v});var top=srt.slice(0,2);if(sel&&top.indexOf(sel)<0)top[1]=sel;top.forEach(function(v){var gd=gen(v);row((gd?gd+" · ":"")+nm(v)+(vq(v)>=20?" ★":""),VN&&(v.voiceURI===VN||v.name===VN),function(){pick(v)})})});
+var f=document.createElement("div");f.className="vn";f.textContent="Choose the voice you like best. ★ marks natural-sounding voices. Voices come from your phone or browser.";pn.appendChild(f)}
 vc.onclick=function(e){e.stopPropagation();if(pn.hidden){build();pn.hidden=false}else pn.hidden=true};
 document.addEventListener("click",function(e){if(!pn.hidden&&!pn.contains(e.target)&&e.target!==vc)pn.hidden=true});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")pn.hidden=true});
