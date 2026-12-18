@@ -20,6 +20,7 @@ var BOOK = {
   homeUrl: "https://thepreparedspace.github.io",
   pageRatio: 420 / 595,                           // page width / height (A5 portrait)
   contents: [                                     // the "Contents" list: title and page number (1-based)
+    { title: "cover", page: 1 },
     { title: "new sound", page: 2 },
     { title: "new whole words", page: 3 },
     { title: "dan and gran", page: 5 },
@@ -310,9 +311,17 @@ function apply(){
   wrap.style.transform = 'translateX(' + tx + 'px)';
   var a = vis[0] + 1, z = vis[vis.length - 1] + 1;
   count.textContent = (a === z ? 'page ' + a : 'pages ' + a + '–' + z) + ' of ' + N;
-  count.setAttribute('aria-label', 'Showing ' + count.textContent + '. Tap to go to a page number.');
   status.textContent = vis.map(function(p){ return BOOK.pages[p].alt; }).join(' ');
-  btnPrev.disabled = prevS.disabled = state <= 0; btnNext.disabled = nextS.disabled = state >= maxState;
+  btnPrev.disabled = prevS.disabled = state <= 0;
+  var atEnd = state >= maxState;
+  btnNext.disabled = nextS.disabled = false;
+  btnNext.textContent = atEnd ? '↺ read again' : 'next →';
+  nextS.textContent = atEnd ? '↺' : '›';
+  var nl = atEnd ? 'Back to the beginning' : 'Next page';
+  btnNext.setAttribute('aria-label', nl); nextS.setAttribute('aria-label', nl);
+  nextS.style.fontSize = atEnd ? '28px' : '';
+  if (atEnd) count.textContent += ' · last page';
+  count.setAttribute('aria-label', 'Showing ' + count.textContent + '. Tap to go to a page number.');
 }
 function applyInstant(){
   wrap.classList.add('nt'); apply(); void wrap.offsetWidth; wrap.classList.remove('nt');
@@ -320,6 +329,10 @@ function applyInstant(){
 function flash(el, frames){
   if (!DUR || !el.animate) return;
   el.animate(frames, {duration: DUR, easing: 'ease-in-out'});
+}
+function advance(){
+  if (busy) return;
+  if (state >= maxState) goToPage(0); else go(1);
 }
 function go(dir){
   if (busy) return;
@@ -378,9 +391,9 @@ window.addEventListener('orientationchange', schedule);
 
 /* buttons */
 btnPrev.addEventListener('click', function(){ go(-1); });
-btnNext.addEventListener('click', function(){ go(1); });
+btnNext.addEventListener('click', advance);
 prevS.addEventListener('click', function(){ go(-1); });
-nextS.addEventListener('click', function(){ go(1); });
+nextS.addEventListener('click', advance);
 
 /* keyboard */
 document.addEventListener('keydown', function(e){
@@ -396,7 +409,7 @@ document.addEventListener('keydown', function(e){
     return;
   }
   if (e.target && e.target.tagName === 'INPUT') return;
-  if (e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); go(1); }
+  if (e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); advance(); }
   else if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); go(-1); }
   else if (e.key === 'Home'){ e.preventDefault(); goToPage(0); }
   else if (e.key === 'End'){ e.preventDefault(); goToPage(N - 1); }
@@ -412,11 +425,11 @@ stage.addEventListener('pointercancel', function(){ tracking = false; });
 stage.addEventListener('pointerup', function(e){
   if (!tracking) return; tracking = false;
   var dx = e.clientX - sx, dy = e.clientY - sy;
-  if (Math.abs(dx) > 40 && Math.abs(dx) > 1.3 * Math.abs(dy)){ go(dx < 0 ? 1 : -1); return; }
+  if (Math.abs(dx) > 40 && Math.abs(dx) > 1.3 * Math.abs(dy)){ if (dx < 0) advance(); else go(-1); return; }
   if (Math.abs(dx) < 12 && Math.abs(dy) < 12){
     var br = book.getBoundingClientRect(), edge = pw * 0.3, left = br.left, right = br.right;
     if (mode === 'spread'){ if (2 * state >= N) right -= pw; else if (state === 0) left += pw; }
-    if (e.clientX < left + edge) go(-1); else if (e.clientX > right - edge) go(1);
+    if (e.clientX < left + edge) go(-1); else if (e.clientX > right - edge) advance();
   }
 });
 
