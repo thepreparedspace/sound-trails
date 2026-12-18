@@ -23,16 +23,16 @@ var BOOK = {
     { title: "cover", page: 1 },
     { title: "new sound", page: 2 },
     { title: "new whole words", page: 3 },
-    { title: "dan and gran", page: 5 },
-    { title: "tap the chin", page: 6 },
-    { title: "the finch and the nest", page: 7 },
-    { title: "a fox in a den", page: 8 },
-    { title: "at the camp", page: 9 },
-    { title: "a chum on a drum", page: 10 },
-    { title: "the chest in the sand", page: 11 },
-    { title: "chip and dip", page: 12 },
-    { title: "a chum at lunch", page: 13 },
-    { title: "a chimp can", page: 14 },
+    { n: 1, title: "dan and gran", page: 5 },
+    { n: 2, title: "tap the chin", page: 6 },
+    { n: 3, title: "the finch and the nest", page: 7 },
+    { n: 4, title: "a fox in a den", page: 8 },
+    { n: 5, title: "at the camp", page: 9 },
+    { n: 6, title: "a chum on a drum", page: 10 },
+    { n: 7, title: "the chest in the sand", page: 11 },
+    { n: 8, title: "chip and dip", page: 12 },
+    { n: 9, title: "a chum at lunch", page: 13 },
+    { n: 10, title: "a chimp can", page: 14 },
     { title: "the end", page: 15 },
     { title: "parent guide", page: 16 },
     { title: "story by story", page: 17 }
@@ -137,6 +137,8 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;backg
 .toc-item:hover{background:#f1ead8}
 .toc-item[aria-current="true"]{background:#e6eedb;color:var(--green)}
 .toc-item .p{color:var(--mute);font-weight:500;white-space:nowrap}
+.toc-item .t{display:flex;gap:6px}
+.toc-item .n{display:inline-block;min-width:1.7em;color:var(--mute);font-weight:500}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
 @media (max-width:600px){.toc{align-items:flex-end;padding:0}.toc-sheet{width:100%;border-radius:18px 18px 0 0;max-height:78vh;max-height:78dvh;padding-bottom:env(safe-area-inset-bottom,0px);animation:up .25s ease}}
 #hint{flex:none;text-align:center;font-size:.8rem;color:var(--mute);margin:2px 12px 8px}
@@ -437,8 +439,9 @@ stage.addEventListener('pointerup', function(e){
 BOOK.contents.forEach(function(c){
   var li = document.createElement('li'), b = document.createElement('button');
   b.type = 'button'; b.className = 'toc-item'; b.setAttribute('data-page', c.page);
-  b.innerHTML = '<span class="t"></span><span class="p"></span>';
-  b.firstChild.textContent = c.title; b.lastChild.textContent = 'page ' + c.page;
+  b.innerHTML = '<span class="t"><span class="n"></span><span class="tt"></span></span><span class="p"></span>';
+  b.querySelector('.n').textContent = c.n ? c.n + '.' : '';
+  b.querySelector('.tt').textContent = c.title; b.lastChild.textContent = 'page ' + c.page;
   b.addEventListener('click', function(){ closeToc(true); goToPage(c.page - 1); });
   li.appendChild(b); tocList.appendChild(li);
 });
