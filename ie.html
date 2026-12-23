@@ -103,6 +103,7 @@ details.ad,details.pgd{border:1px solid var(--line);border-radius:14px;padding:6
 details.ad>summary,details.pgd>summary{font-size:18px;padding:6px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button{padding:4px 12px;font-size:14px}
 .guide p{margin:6px 0}details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:700}.guide li{margin:4px 0}
+body,body *{font-variant-ligatures:none}.r,.g{-webkit-text-stroke:.35px currentColor}
 </style>
 </head>
 <body class="cur">
@@ -151,7 +152,7 @@ function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&am
 var SNDRE=new RegExp(SETTINGS.red.concat(SETTINGS.green,SETTINGS.underline).join("|"),"gi");
 function sndCls(m){var l=m.toLowerCase();return SETTINGS.red.indexOf(l)>-1?"r":SETTINGS.green.indexOf(l)>-1?"g":SETTINGS.underline.indexOf(l)>-1?"u":""}
 function pre(s){return s.replace(SNDRE,function(m){var c=sndCls(m);return c?'<span class="'+c+'">'+m+'</span>':m})}
-function col(x){var l=x.toLowerCase(),m=/^(.*?)(i)([^aeiou])(e)$/i.exec(x);if(m&&m[3].toLowerCase()!=="r"&&l!=="give"&&l!=="live")return pre(m[1])+'<span class="r">'+m[2]+'</span>'+m[3]+'<span class="r">'+m[4]+'</span>';return pre(x)}
+function col(x){var l=x.toLowerCase(),m=/^(.*?)(i)([^aeiou])(e)$/i.exec(x);if(m&&m[3].toLowerCase()!=="r"&&l!=="give"&&l!=="live")return pre(m[1])+'<span class="r">'+m[2]+'</span>'+m[3]+'<span class="r">'+m[4]+'</span>';var n=/^(.*?)(a)([^aeiouwry])(e)$/i.exec(x);if(n&&l!=="have")return pre(n[1])+'<span class="g">'+n[2]+'</span>'+n[3]+'<span class="g">'+n[4]+'</span>';return pre(x)}
 function mark(t,w,n){return esc(n?t:cp(t)).replace(/[A-Za-z]+/g,function(x){var l=x.toLowerCase(),o;if(WHOLE.indexOf(l)>-1)o='<span class="b">'+x+'</span>';else if(PLAINW.indexOf(l)>-1)o=x;else o=col(x);return w?'<span class="wd" data-w="'+l+'">'+o+'</span>':o})}
 var IEH='<span class="r">i</span>_<span class="r">e</span>';
 var PR={a:"uh"};
